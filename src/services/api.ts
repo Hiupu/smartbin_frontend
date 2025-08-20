@@ -1,29 +1,22 @@
 // API Service for SmartBin Backend Integration
 import { authService } from './authService';
 
-// Dynamic API base URL that can work with both localhost and IPv4 addresses
+// Dynamic API base URL that works in both development and production
 const getApiBaseUrl = (): string => {
-  // Check if we're in development mode
-  if (process.env.NODE_ENV === 'development') {
-    // Try to get from environment variable first
-    const envUrl = process.env.REACT_APP_API_BASE_URL;
-    if (envUrl) {
-      return envUrl;
-    }
-    
-    // Check if we're accessing from IPv4 address
-    const hostname = window.location.hostname;
-    if (hostname !== 'localhost' && hostname !== '127.0.0.1') {
-      // Check if it's a valid IPv4 address
-      const ipv4Regex = /^(?:(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.){3}(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)$/;
-      if (ipv4Regex.test(hostname)) {
-        // We're accessing from IPv4, use IPv4 for backend
-        return `http://${hostname}:8081/api/smartbin`;
-      }
-    }
+  // 1) Highest priority: explicit env variable
+  const envUrl = process.env.REACT_APP_API_BASE_URL;
+  if (envUrl && envUrl.trim().length > 0) {
+    return envUrl;
   }
-  
-  // Default to localhost
+
+  // 2) If accessing via an IPv4 host locally, use that host for backend
+  const hostname = window.location.hostname;
+  const ipv4Regex = /^(?:(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.){3}(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)$/;
+  if (hostname && hostname !== 'localhost' && hostname !== '127.0.0.1' && ipv4Regex.test(hostname)) {
+    return `http://${hostname}:8081/api/smartbin`;
+  }
+
+  // 3) Fallback default for local dev
   return 'http://localhost:8081/api/smartbin';
 };
 
